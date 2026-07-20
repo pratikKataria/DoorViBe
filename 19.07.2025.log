@@ -1,0 +1,39 @@
+ubuntu@ip-172-31-10-72:~$ ls
+DoorViBe  IplSqlAi  kalpataru-partner-proxy
+ubuntu@ip-172-31-10-72:~$ cd DoorViBe/
+ubuntu@ip-172-31-10-72:~/DoorViBe$ ls
+node_modules  package-lock.json  package.json  server.js  src
+ubuntu@ip-172-31-10-72:~/DoorViBe$ ps aux | grep node
+ubuntu    348954  0.2  2.7 12290512 26392 ?      Ssl  Jul10  30:11 node /home/ubuntu/DoorViBe/server.js
+ubuntu   2063545  0.0  0.2   7144  2252 pts/14   S+   14:42   0:00 grep --color=auto node
+ubuntu@ip-172-31-10-72:~/DoorViBe$ sudo ss -tulpn | grep LISTEN
+tcp   LISTEN 0      4096           127.0.0.1:43327      0.0.0.0:*    users:(("containerd",pid=793,fd=14))                         
+tcp   LISTEN 0      4096             0.0.0.0:8000       0.0.0.0:*    users:(("docker-proxy",pid=1956,fd=7))                       
+tcp   LISTEN 0      511              0.0.0.0:443        0.0.0.0:*    users:(("nginx",pid=362630,fd=11),("nginx",pid=362526,fd=11))
+tcp   LISTEN 0      4096             0.0.0.0:3001       0.0.0.0:*    users:(("docker-proxy",pid=1699425,fd=7))                    
+tcp   LISTEN 0      4096             0.0.0.0:9090       0.0.0.0:*    users:(("docker-proxy",pid=1699326,fd=7))                    
+tcp   LISTEN 0      4096             0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=1268697,fd=3),("systemd",pid=1,fd=207))   
+tcp   LISTEN 0      4096             0.0.0.0:3100       0.0.0.0:*    users:(("docker-proxy",pid=1699303,fd=7))                    
+tcp   LISTEN 0      4096       127.0.0.53%lo:53         0.0.0.0:*    users:(("systemd-resolve",pid=188,fd=17))                    
+tcp   LISTEN 0      511              0.0.0.0:80         0.0.0.0:*    users:(("nginx",pid=362630,fd=5),("nginx",pid=362526,fd=5))  
+tcp   LISTEN 0      4096          127.0.0.54:53         0.0.0.0:*    users:(("systemd-resolve",pid=188,fd=19))                    
+tcp   LISTEN 0      4096                [::]:8000          [::]:*    users:(("docker-proxy",pid=1960,fd=7))                       
+tcp   LISTEN 0      511                    *:3000             *:*    users:(("node /home/ubun",pid=348954,fd=24))                 
+tcp   LISTEN 0      4096                [::]:3001          [::]:*    users:(("docker-proxy",pid=1699429,fd=7))                    
+tcp   LISTEN 0      4096                [::]:9090          [::]:*    users:(("docker-proxy",pid=1699331,fd=7))                    
+tcp   LISTEN 0      100                    *:8080             *:*    users:(("java",pid=1698625,fd=10))                           
+tcp   LISTEN 0      4096                [::]:22            [::]:*    users:(("sshd",pid=1268697,fd=4),("systemd",pid=1,fd=208))   
+tcp   LISTEN 0      4096                [::]:3100          [::]:*    users:(("docker-proxy",pid=1699307,fd=7))                    
+tcp   LISTEN 0      511                 [::]:80            [::]:*    users:(("nginx",pid=362630,fd=6),("nginx",pid=362526,fd=6))  
+ubuntu@ip-172-31-10-72:~/DoorViBe$ pm2 status
+┌────┬─────────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name        │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+├────┼─────────────┼─────────────┼─────────┼─────────┼──────────┼────────┼──────┼───────────┼──────────┼──────────┼──────────┼──────────┤
+│ 0  │ doorviBe    │ default     │ 1.0.0   │ fork    │ 348954   │ 9D     │ 16   │ online    │ 0%       │ 23.2mb   │ ubuntu   │ disabled │
+└────┴─────────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+host metrics | cpu: 1.8% | ram usage: 74.9% | disk: ⇓ 0.01mb/s ⇑ 0.01mb/s |
+ubuntu@ip-172-31-10-72:~/DoorViBe$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:             951         677          90           4         307         274
+Swap:           2047        1018        1029
+ubuntu@ip-172-31-10-72:~/DoorViBe$ 
