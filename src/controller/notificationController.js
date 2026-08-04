@@ -1,4 +1,4 @@
-const { sendCallNotification } = require('../services/notificationService');
+const { sendCallNotification, sendDoorbellNotification } = require('../services/notificationService');
 
 async function sendCallNotificationHandler(req, res, next) {
   try {
@@ -14,6 +14,21 @@ async function sendCallNotificationHandler(req, res, next) {
   }
 }
 
+async function sendDoorbellNotificationHandler(req, res, next) {
+  try {
+    const { receiverUid, visitorUid, visitorName } = req.body || {};
+    if (receiverUid === undefined) {
+      return res.status(400).json({ success: false, error: 'Missing field: receiverUid' });
+    }
+
+    const messageId = await sendDoorbellNotification({ receiverUid, visitorUid, visitorName });
+    res.status(200).json({ success: true, messageId });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   sendCallNotificationHandler,
+  sendDoorbellNotificationHandler,
 };

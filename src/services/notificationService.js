@@ -35,8 +35,19 @@ async function sendCallNotification({ receiverUid }) {
   return sendDataMessage(receiverUid, { type: 'call' });
 }
 
+async function sendDoorbellNotification({ receiverUid, visitorUid, visitorName }) {
+  return sendDataMessage(receiverUid, {
+    type: 'doorbell',
+    action: 'RING',
+    visitor_uid: visitorUid || '',
+    visitor_name: visitorName || '',
+    timestamp: Date.now(),
+  });
+}
+
 module.exports = {
   getFcmToken,
   sendDataMessage,
   sendCallNotification,
+  sendDoorbellNotification,
 };

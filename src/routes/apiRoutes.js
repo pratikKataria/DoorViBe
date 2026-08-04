@@ -1,5 +1,5 @@
 const express = require('express');
-const { sendCallNotificationHandler } = require('../controller/notificationController');
+const { sendCallNotificationHandler, sendDoorbellNotificationHandler } = require('../controller/notificationController');
 const { createAgoraSessionHandler } = require('../controller/agoraController');
 const {
   initiateCallHandler,
@@ -17,6 +17,7 @@ router.get('/health', (req, res) => {
 });
 
 router.post('/send-call-notification', sendCallNotificationHandler);
+router.post('/send-doorbell-notification', sendDoorbellNotificationHandler);
 router.post('/agora/session', createAgoraSessionHandler);
 
 router.post('/calls/initiate', initiateCallHandler);
