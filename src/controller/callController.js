@@ -2,12 +2,15 @@ const callService = require('../services/callService');
 
 async function initiateCallHandler(req, res, next) {
   try {
-    const { callerUid, callerName, receiverUid } = req.body || {};
+    const { callerUid, callerName, receiverUid, reason } = req.body || {};
     if (callerUid === undefined || receiverUid === undefined) {
       return res.status(400).json({ success: false, error: 'Missing fields: callerUid, receiverUid' });
     }
+    if (reason !== undefined && typeof reason !== 'string') {
+      return res.status(400).json({ success: false, error: 'Field reason must be a string' });
+    }
 
-    const call = await callService.initiateCall({ callerUid, callerName, receiverUid });
+    const call = await callService.initiateCall({ callerUid, callerName, receiverUid, reason });
     res.status(201).json({ success: true, call });
   } catch (err) {
     next(err);

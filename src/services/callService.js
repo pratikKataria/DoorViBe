@@ -16,7 +16,7 @@ function clearRingTimer(callId) {
   }
 }
 
-async function initiateCall({ callerUid, callerName, receiverUid }) {
+async function initiateCall({ callerUid, callerName, receiverUid, reason }) {
   const ref = callsCollection().doc();
   const callId = ref.id;
 
@@ -31,6 +31,7 @@ async function initiateCall({ callerUid, callerName, receiverUid }) {
     callerUid,
     callerName: callerName || null,
     receiverUid,
+    reason: typeof reason === 'string' ? reason : null,
     status: 'ringing',
     createdAt: now,
     updatedAt: now,
@@ -44,6 +45,7 @@ async function initiateCall({ callerUid, callerName, receiverUid }) {
     channel_name: callerSession.channelName,
     caller_uid: callerUid,
     caller_name: callerName || '',
+    reason: typeof reason === 'string' ? reason : '',
     agora_app_id: callerSession.appId,
     agora_token: receiverSession.token,
     agora_uid: receiverUid,
@@ -54,13 +56,14 @@ async function initiateCall({ callerUid, callerName, receiverUid }) {
   }, RING_TIMEOUT_MS);
   ringingTimers.set(callId, timer);
 
-  logger.info({ callId, channelName: call.channelName, callerUid, receiverUid }, 'Call initiated');
+  logger.info({ callId, channelName: call.channelName, callerUid, receiverUid, reason }, 'Call initiated');
 
   return {
     callId,
     channelName: callerSession.channelName,
     appId: callerSession.appId,
     callerToken: callerSession.token,
+    reason: typeof reason === 'string' ? reason : null,
     status: 'ringing',
   };
 }
