@@ -6,6 +6,8 @@ const { sendDataMessage } = require('./notificationService');
 const RING_TIMEOUT_MS = Number(process.env.CALL_RING_TIMEOUT_MS) || 45000;
 
 const callsCollection = () => db.collection('calls');
+const familiesCollection = () => db.collection('families');
+const usersCollection = () => db.collection('users');
 const ringingTimers = new Map();
 
 function clearRingTimer(callId) {
@@ -39,7 +41,7 @@ async function initiateCall({ callerUid, callerName, receiverUid, reason }) {
 
   await ref.set(call);
 
-  await sendDataMessage(receiverUid, {
+  const notificationPayload = {
     call_action: 'INVITE',
     call_id: callId,
     channel_name: callerSession.channelName,
@@ -49,7 +51,10 @@ async function initiateCall({ callerUid, callerName, receiverUid, reason }) {
     agora_app_id: callerSession.appId,
     agora_token: receiverSession.token,
     agora_uid: receiverUid,
-  });
+  };
+
+  await sendDataMessage(receiverUid, notificationPayload);
+  await notifyFamilyMembers(receiverUid, notificationPayload);
 
   const timer = setTimeout(() => {
     autoTimeout(callId).catch((err) => logger.error({ err, callId }, 'Auto-timeout failed'));
@@ -66,6 +71,55 @@ async function initiateCall({ callerUid, callerName, receiverUid, reason }) {
     reason: typeof reason === 'string' ? reason : null,
     status: 'ringing',
   };
+}
+
+async function notifyFamilyMembers(receiverUid, payload) {
+  try {
+    const receiverDoc = await usersCollection().doc(String(receiverUid)).get();
+    if (!receiverDoc.exists) {
+      logger.warn({ receiverUid }, 'Receiver user document not found for family notification');
+      return;
+    }
+
+    const familyId = receiverDoc.data().family_id;
+    if (!familyId) return;
+
+    const familyDoc = await familiesCollection().doc(String(familyId)).get();
+    if (!familyDoc.exists) {
+      logger.warn({ receiverUid, familyId }, 'Family document not found for recipient');
+      return;
+    }
+
+    const familyMembersSnapshot = await usersCollection().where('family_id', '==', familyId).get();
+    if (familyMembersSnapshot.empty) {
+      logger.warn({ receiverUid, familyId }, 'No family members found for family notification');
+      return;
+    }
+
+    const notificationPromises = [];
+    familyMembersSnapshot.forEach((doc) => {
+      const memberUid = doc.id;
+      if (String(memberUid) === String(receiverUid)) return;
+
+      const memberSession = createSession({ uid: memberUid, channelName: payload.channel_name });
+      const memberPayload = {
+        ...payload,
+        agora_uid: memberUid,
+        agora_token: memberSession.token,
+      };
+
+      notificationPromises.push(
+        sendDataMessage(memberUid, memberPayload).catch((err) => {
+          logger.warn({ err, memberUid, familyId, receiverUid }, 'Failed to send family member call notification');
+        }),
+      );
+    });
+
+    if (notificationPromises.length === 0) return;
+    await Promise.all(notificationPromises);
+  } catch (err) {
+    logger.error({ err, receiverUid }, 'Family notification flow failed');
+  }
 }
 
 async function getCall(callId) {
