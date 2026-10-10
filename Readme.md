@@ -1,34 +1,33 @@
-# PM2 Essential Commands Guide
+# DoorViBe
 
-PM2 is a production process manager for Node.js applications with a built-in load balancer.
+## Running with PM2
 
-## 1. Process Management
-* `pm2 start <script_name>` : Start, daemonize, and auto-restart an application.
-* `pm2 start <script_name> --name <app_name>` : Start an application and give it a custom name.
-* `pm2 stop <app_name|id>` : Stop a specific process.
-* `pm2 restart <app_name|id>` : Restart a specific process.
-* `pm2 delete <app_name|id>` : Stop and remove a process from the PM2 list.
-* `pm2 reload <app_name|id>` : Zero-downtime restart (useful for web servers).
+Install the project dependencies, then start the production server under PM2:
 
-## 2. Monitoring & Status
-* `pm2 list` (or `pm2 ls`): List all processes managed by PM2.
-* `pm2 monit` : Monitor CPU and memory usage of all processes in real-time.
-* `pm2 show <app_name|id>` : Show detailed metadata about a specific process.
+```sh
+npm install
+npm run pm2:start
+```
 
-## 3. Logs
-* `pm2 logs` : Stream logs for all processes.
-* `pm2 logs <app_name|id>` : Stream logs for a specific process.
-* `pm2 flush` : Clear all log files.
+Set `FIREBASE_SERVICE_ACCOUNT` in the process environment or in a `.env` file
+before starting. PM2 runs `server.js` as the `doorvibe` process with
+`NODE_ENV=production`.
 
-## 4. Startup & Persistence
-* `pm2 save` : Save the current process list to dump file (important for auto-start).
-* `pm2 startup` : Generate and execute the command to configure PM2 to boot at system startup.
-* `pm2 unstartup` : Disable the startup script.
+```sh
+npm run pm2:restart
+npm run pm2:stop
+npm run pm2:delete
+npm run pm2:logs
+```
 
-## 5. Ecosystem & Configuration
-* `pm2 init` : Generate an `ecosystem.config.js` file for advanced configuration.
-* `pm2 start ecosystem.config.js` : Start all applications defined in the config file.
+To restore the process list after a reboot, save it and configure PM2 startup for
+the current operating system:
 
-## 6. Maintenance
-* `pm2 update` : Update the PM2 memory and refresh the process list (run after updating the PM2 package).
-* `pm2 kill` : Kill the PM2 daemon.
+```sh
+npx pm2 save
+npx pm2 startup
+```
+
+Run the command printed by `pm2 startup` to finish enabling startup on boot.
+For local development, use `npm run dev`; `npm start` continues to run the
+server directly without PM2.
